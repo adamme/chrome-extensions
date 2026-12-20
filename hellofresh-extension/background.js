@@ -1,7 +1,7 @@
 const DEFAULT_SHEET_CONFIG = {
   spreadsheetId: '',
-  hfGid: '0',
-  ypGid: ''
+  hfTabName: 'HelloFresh',
+  ypTabName: 'YellowPicnic'
 };
 
 /**
@@ -17,20 +17,22 @@ function normalizeSpreadsheetId(input) {
   return raw.replace(/[^a-zA-Z0-9-_]/g, '');
 }
 
-function normalizeGid(input) {
+function normalizeTabName(input, fallback) {
   const raw = (input ?? '').toString().trim();
-  if (!raw) return '';
-  const gidMatch = raw.match(/gid=(\d+)/);
-  if (gidMatch && gidMatch[1]) {
-    return gidMatch[1];
-  }
-  return raw.replace(/[^0-9]/g, '');
+  return raw || fallback;
 }
 
-function getCsvEndpoints(spreadsheetId, gid) {
+function getCsvEndpoints(spreadsheetId, tabName) {
+  // Support numeric GID as a fallback if a user enters digits, otherwise fetch by tab name
+  if (/^\d+$/.test(tabName)) {
+    return [
+      `https://docs.google.com/spreadsheets/d/${spreadsheetId}/export?format=csv&gid=${tabName}`,
+      `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv&headers=1&gid=${tabName}`
+    ];
+  }
+  const encoded = encodeURIComponent(tabName);
   return [
-    `https://docs.google.com/spreadsheets/d/${spreadsheetId}/export?format=csv&gid=${gid}`,
-    `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv&gid=${gid}`
+    `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv&headers=1&sheet=${encoded}`
   ];
 }
 
@@ -156,12 +158,12 @@ function rowsToRecords(rows) {
   return records;
 }
 
-async function fetchTabRecords(spreadsheetId, gid) {
-  if (!spreadsheetId || gid === '') {
+async function fetchTabRecords(spreadsheetId, tabName) {
+  if (!spreadsheetId || !tabName) {
     return { ok: false, skipped: true, records: [], error: null };
   }
 
-  const endpoints = getCsvEndpoints(spreadsheetId, gid);
+  const endpoints = getCsvEndpoints(spreadsheetId, tabName);
   let lastError = null;
 
   for (const url of endpoints) {
@@ -202,8 +204,8 @@ async function getStoredConfig() {
   const cfg = data.sheetConfig || {};
   return {
     spreadsheetId: normalizeSpreadsheetId(cfg.spreadsheetId || ''),
-    hfGid: cfg.hfGid !== undefined ? normalizeGid(cfg.hfGid) : DEFAULT_SHEET_CONFIG.hfGid,
-    ypGid: cfg.ypGid !== undefined ? normalizeGid(cfg.ypGid) : DEFAULT_SHEET_CONFIG.ypGid
+    hfTabName: normalizeTabName(cfg.hfTabName, DEFAULT_SHEET_CONFIG.hfTabName),
+    ypTabName: normalizeTabName(cfg.ypTabName, DEFAULT_SHEET_CONFIG.ypTabName)
   };
 }
 
@@ -225,8 +227,8 @@ async function syncFromGoogleSheet() {
   }
 
   const [hfRes, ypRes, existing] = await Promise.all([
-    fetchTabRecords(sheetConfig.spreadsheetId, sheetConfig.hfGid),
-    fetchTabRecords(sheetConfig.spreadsheetId, sheetConfig.ypGid),
+    fetchTabRecords(sheetConfig.spreadsheetId, sheetConfig.hfTabName),
+    fetchTabRecords(sheetConfig.spreadsheetId, sheetConfig.ypTabName),
     chrome.storage.local.get(['ratings', 'ypRatings', 'lastSyncedAt', 'syncSource'])
   ]);
 
@@ -234,7 +236,7 @@ async function syncFromGoogleSheet() {
   const ypRatings = ypRes.ok ? ypRes.records : (ypRes.skipped ? [] : (existing.ypRatings || []));
 
   const anyLive = hfRes.ok || ypRes.ok;
-  const syncError = anyLive ? null : (hfRes.error || ypRes.error || 'No tab GID configured');
+  const syncError = anyLive ? null : (hfRes.error || ypRes.error || 'Could not sync sheet');
   const syncSource = anyLive
     ? 'live_google_sheet'
     : (existing.syncSource === 'live_google_sheet' ? 'live_google_sheet' : 'error');
@@ -324,8 +326,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'SAVE_CONFIG') {
     const nextConfig = {
       spreadsheetId: normalizeSpreadsheetId(message.sheetConfig?.spreadsheetId || ''),
-      hfGid: normalizeGid(message.sheetConfig?.hfGid ?? ''),
-      ypGid: normalizeGid(message.sheetConfig?.ypGid ?? '')
+      hfTabName: normalizeTabName(message.sheetConfig?.hfTabName, DEFAULT_SHEET_CONFIG.hfTabName),
+      ypTabName: normalizeTabName(message.sheetConfig?.ypTabName, DEFAULT_SHEET_CONFIG.ypTabName)
     };
     chrome.storage.local.set({ sheetConfig: nextConfig }, () => {
       syncFromGoogleSheet().then(result => {

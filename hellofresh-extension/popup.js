@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   const spreadsheetIdInput = document.getElementById('spreadsheetIdInput');
-  const hfGidInput = document.getElementById('hfGidInput');
-  const ypGidInput = document.getElementById('ypGidInput');
+  const hfTabInput = document.getElementById('hfTabInput');
+  const ypTabInput = document.getElementById('ypTabInput');
   const mealCountEl = document.getElementById('mealCount');
   const ypMealCountEl = document.getElementById('ypMealCount');
   const syncSourceEl = document.getElementById('syncSource');
@@ -33,8 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateOpenSheetLink(cfg) {
     const id = cfg && cfg.spreadsheetId ? cfg.spreadsheetId.trim() : '';
     if (id) {
-      const gid = cfg.hfGid || cfg.ypGid || '0';
-      openSheetLink.href = `https://docs.google.com/spreadsheets/d/${id}/edit#gid=${gid}`;
+      openSheetLink.href = `https://docs.google.com/spreadsheets/d/${id}/edit`;
       openSheetLink.classList.remove('disabled');
     } else {
       openSheetLink.href = '#';
@@ -47,8 +46,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (populateInputs && data.sheetConfig) {
       spreadsheetIdInput.value = data.sheetConfig.spreadsheetId || '';
-      hfGidInput.value = data.sheetConfig.hfGid !== undefined ? data.sheetConfig.hfGid : '0';
-      ypGidInput.value = data.sheetConfig.ypGid || '';
+      const hfTab = data.sheetConfig.hfTabName || '';
+      const ypTab = data.sheetConfig.ypTabName || '';
+      // Leave inputs blank when using the default tab names so placeholders stay clean
+      hfTabInput.value = hfTab && hfTab !== 'HelloFresh' ? hfTab : '';
+      ypTabInput.value = ypTab && ypTab !== 'YellowPicnic' ? ypTab : '';
     }
 
     updateOpenSheetLink(data.sheetConfig);
@@ -75,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (data.needsConfig || data.syncSource === 'not_configured') {
-      statusNoteEl.textContent = 'Enter your Google Sheet ID above and click Save & Sync.';
+      statusNoteEl.textContent = 'Paste your Google Sheet URL or ID above and click Save & Sync.';
       statusNoteEl.className = 'note warn';
     } else if (data.syncError && data.syncSource !== 'live_google_sheet') {
       statusNoteEl.textContent = `Sync error: ${data.syncError}`;
@@ -96,8 +98,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const sheetConfig = {
       spreadsheetId: spreadsheetIdInput.value,
-      hfGid: hfGidInput.value,
-      ypGid: ypGidInput.value
+      hfTabName: hfTabInput.value,
+      ypTabName: ypTabInput.value
     };
 
     chrome.runtime.sendMessage({ type: 'SAVE_CONFIG', sheetConfig }, (resp) => {

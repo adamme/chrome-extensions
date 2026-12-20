@@ -50,15 +50,13 @@ Row 1 **must be a header row**. The extension reads data by fixed column positio
 
 > **Tip**: Order your sheet newest-first if you rate the same meal more than once—the top row is shown on the badge, and earlier rows appear under **Previous** in the hover tooltip.
 
-### Multiple Tabs (HelloFresh + Yellow Picnic)
+### Tab Names (HelloFresh & Yellow Picnic)
 
-You can keep HelloFresh and Yellow Picnic ratings in separate tabs within the same spreadsheet:
-1. Open your Google Sheet in Chrome.
-2. Look at the URL in your address bar:
-   ```text
-   https://docs.google.com/spreadsheets/d/<SPREADSHEET_ID>/edit#gid=<TAB_GID>
-   ```
-3. Copy the **`<SPREADSHEET_ID>`** (or the entire URL) and each tab's numeric **`gid`** (the first tab is usually `0`; click your Yellow Picnic tab to see its `gid` in the URL).
+By default, the extension looks for two tabs in your spreadsheet:
+- **`HelloFresh`**
+- **`YellowPicnic`**
+
+If your tabs use those exact names, **you don't need to enter any tab names** in the extension—just paste your Google Sheet URL (or Sheet ID) and click **Save & Sync**. Only fill in the optional tab name fields in the popup if your tabs are named something different.
 
 ---
 
@@ -68,9 +66,8 @@ You can keep HelloFresh and Yellow Picnic ratings in separate tabs within the sa
 2. Enable **Developer mode** in the top-right corner.
 3. Click **Load unpacked** and select this extension folder.
 4. Click the extension icon in your Chrome toolbar:
-   - Paste your **Google Sheet ID** (or full sheet URL).
-   - Enter your **HelloFresh Tab GID** (defaults to `0`; leave blank if you don't use HelloFresh).
-   - Optionally enter your **Yellow Picnic GID** (leave blank if you don't use Yellow Picnic).
+   - Paste your **Google Sheet URL** (or just the Spreadsheet ID).
+   - Leave **HelloFresh Tab** and **Yellow Picnic Tab** blank to use the defaults (`HelloFresh` and `YellowPicnic`), or enter custom tab names if yours are named differently.
    - Click **Save & Sync**.
 5. Make sure you are signed into Google in Chrome and open `https://www.hellofresh.com/store?...` or `https://yellowpicnic.com/all-meals/`.
 
@@ -82,6 +79,6 @@ You can keep HelloFresh and Yellow Picnic ratings in separate tabs within the sa
 | `page_preload.js` | `MAIN`-world `document_start` script for HelloFresh that wraps `IntersectionObserver` and reads React Fiber meal metadata. |
 | `content.js` | Matches meal cards against indexed ratings, injects rating badges/tooltips with dynamic rater names, renders the inline filter bar, and applies filters. |
 | `styles.css` | Styles for the 1–10 badge color scale, hover tooltips, inline filter bar, and `.hf-card-filtered-out` dimming rules. |
-| `background.js` | Service worker that fetches and parses Google Sheet CSV tabs using your configured Sheet ID and GIDs, with a 30-second cache TTL. |
-| `popup.html` / `popup.js` | Extension popup for entering your Sheet ID / tab GIDs, toggling saved filters, viewing sync status, and manually syncing. |
+| `background.js` | Service worker that fetches and parses Google Sheet CSV tabs by tab name (`HelloFresh` / `YellowPicnic` by default), with a 30-second cache TTL. |
+| `popup.html` / `popup.js` | Extension popup for entering your Sheet URL/ID and optional tab names, toggling saved filters, viewing sync status, and manually syncing. |
 | `icons/` | Extension icons (`16px`, `32px`, `48px`, `128px`, plus source `icon.svg`). |

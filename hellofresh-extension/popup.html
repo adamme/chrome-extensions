@@ -93,10 +93,16 @@
       border-color: #067a46;
       box-shadow: 0 0 0 2px rgba(6, 122, 70, 0.14);
     }
-    .gid-row {
+    .tab-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+    }
+    .field-hint {
+      font-size: 10.5px;
+      color: #6b7280;
+      margin-top: 4px;
+      line-height: 1.35;
     }
     .filter-option {
       display: flex;
@@ -213,18 +219,19 @@
     <div class="card-title">Google Sheet Setup</div>
     <div class="field">
       <label for="spreadsheetIdInput">Google Sheet ID (or full URL)</label>
-      <input type="text" id="spreadsheetIdInput" placeholder="e.g. 1aBcDeFgHiJkLmNoPqRsTuVwXyZ...">
+      <input type="text" id="spreadsheetIdInput" placeholder="Paste Sheet URL or ID">
     </div>
-    <div class="gid-row">
+    <div class="tab-row">
       <div class="field">
-        <label for="hfGidInput">HelloFresh Tab GID</label>
-        <input type="text" id="hfGidInput" placeholder="0">
+        <label for="hfTabInput">HelloFresh Tab (opt.)</label>
+        <input type="text" id="hfTabInput" placeholder="HelloFresh">
       </div>
       <div class="field">
-        <label for="ypGidInput">Yellow Picnic GID (opt.)</label>
-        <input type="text" id="ypGidInput" placeholder="e.g. 123456789">
+        <label for="ypTabInput">Yellow Picnic Tab (opt.)</label>
+        <input type="text" id="ypTabInput" placeholder="YellowPicnic">
       </div>
     </div>
+    <div class="field-hint">Defaults to <strong>HelloFresh</strong> and <strong>YellowPicnic</strong> — only fill in if your tab names are different.</div>
   </div>
 
   <div class="card">
