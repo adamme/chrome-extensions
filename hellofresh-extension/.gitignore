@@ -1,0 +1,11 @@
+# Personal / local rating snapshots (never commit)
+default_ratings.json
+default_yellowpicnic_ratings.json
+*ratings*.json
+
+# OS & environment files
+.DS_Store
+.env
+*.pem
+*.key
+node_modules/
